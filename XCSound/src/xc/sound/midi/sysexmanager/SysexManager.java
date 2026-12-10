@@ -76,11 +76,19 @@ public final class SysexManager {
 		}
 
 		private void waitForDeviceAvailability() {
-			final long initTime = System.currentTimeMillis();
-			long currentTimeMillis = initTime;
+			final long delay = packetDelay;
+			final long deadline = System.currentTimeMillis() + delay;
+			long remaining = delay;
 
-			while (initTime + packetDelay > currentTimeMillis) {
-				currentTimeMillis = System.currentTimeMillis();
+			while (remaining > 0) {
+				try {
+					Thread.sleep(remaining);
+				} catch (final InterruptedException e) {
+					Thread.currentThread().interrupt();
+					return;
+				}
+
+				remaining = deadline - System.currentTimeMillis();
 			}
 		}
 
