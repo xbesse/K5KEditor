@@ -19,6 +19,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.LinkedBlockingQueue;
 
 import javax.sound.midi.InvalidMidiDataException;
@@ -57,14 +58,14 @@ public final class SysexManager {
 	/** An info representing the device from witch. */
 	private MidiDevice.Info rcvrDevice = nullMidiDevice.getDeviceInfo();
 	/** The current SysexManager receiver. */
-	private Receiver receiver = new NullReceiver();
+	private volatile Receiver receiver = new NullReceiver();
 	/** The current MIDI packet size. */
-	private int packetSize = DEFAULT_PACKET_SIZE;
+	private volatile int packetSize = DEFAULT_PACKET_SIZE;
 	/** The current MIDI packet delay. */
-	private long packetDelay = DEFAULT_PACKET_DELAY;
+	private volatile long packetDelay = DEFAULT_PACKET_DELAY;
 
 	private final BlockingQueue<SysexMessage> messageBuffer = new LinkedBlockingQueue<SysexMessage>();
-	private final List<SysexBufferListener> sysexListeners = new ArrayList<SysexBufferListener>();
+	private final List<SysexBufferListener> sysexListeners = new CopyOnWriteArrayList<SysexBufferListener>();
 
 	private final class Sender implements Runnable {
 		public void run() {
