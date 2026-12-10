@@ -181,8 +181,16 @@ public class SysexManagerSenderTestCase extends TestCase {
 
 			receiver = (VirtualReceiver) MidiSystem.getMidiDevice(sysexManager.getReceiver()).getReceiver();
 
-			assertEquals(0, receiver.getMessages());
+			assertEquals(numberOfMessages, receiver.getMessages());
+			for (int i = 0; i < numberOfMessages; i++) {
+				final byte[] receivedData = receiver.take().getMessage();
+				for (int j = 0; j < messageSize; j++) {
+					assertEquals(datas[i][j], receivedData[j]);
+				}
+			}
 		} catch (InvalidMidiDataException e) {
+			fail(e.getLocalizedMessage());
+		} catch (InterruptedException e) {
 			fail(e.getLocalizedMessage());
 		} catch (MidiUnavailableException e) {
 			fail(e.getLocalizedMessage());

@@ -69,8 +69,10 @@ public final class SysexManager {
 
 	private final class Sender implements Runnable {
 		public void run() {
-			while (true) {
-				sendMessage();
+			while (!Thread.currentThread().isInterrupted()) {
+				if (!sendMessage()) {
+					return;
+				}
 				fireBufferSizeChanged();
 				waitForDeviceAvailability();
 			}
@@ -96,27 +98,35 @@ public final class SysexManager {
 		/**
 		 * Sends MIDI messages : <br>
 		 * - waits for a message available in the messageBuffer queue <br>
-		 * - verifies the message size is not too long and adds it to a new
-		 * queue <br>
+		 * - adds the message to a new queue, sending oversized messages intact
+		 * <br>
 		 * - gets other messages (if available), and adds them to the new queue
 		 * until the MIDI packet size is raised. <br>
 		 * - sends messages from the new queue.
 		 */
-		private void sendMessage() {
+		private boolean sendMessage() {
 			SysexMessage workingMessage = null;
 
 			// waits for a message available in the buffer
 			try {
 				workingMessage = messageBuffer.take();
-			} catch (InterruptedException e) {
+			} catch (final InterruptedException e) {
+				Thread.currentThread().interrupt();
 				XcLogger.error(SysexManager.class, e, "messageBuffer unavailable");
+				return false;
+			}
+
+			if (workingMessage == null) {
+				return false;
 			}
 
 			int workingPacketSize = workingMessage.getLength();
 
-			// Error message too long
 			if (workingPacketSize > packetSize) {
-				return;
+				XcLogger.warn(SysexManager.class, "SysEx message length " + workingPacketSize
+						+ " exceeds packet size " + packetSize + "; sending intact");
+				receiver.send(workingMessage, 1L);
+				return true;
 			}
 
 			final Queue<SysexMessage> messagesPacket = new LinkedList<SysexMessage>();
@@ -143,6 +153,7 @@ public final class SysexManager {
 			for (SysexMessage message : messagesPacket) {
 				receiver.send(message, 1L);
 			}
+			return true;
 		}
 
 		/**
