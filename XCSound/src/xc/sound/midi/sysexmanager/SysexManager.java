@@ -189,8 +189,10 @@ public final class SysexManager {
 		}
 
 		if (receiver instanceof NullReceiver) {
-			XcLogger.error(SysexManager.class, "There is no external receiver available");
-			System.exit(1);
+			receiver = new NullReceiver();
+			rcvrDevice = nullMidiDevice.getDeviceInfo();
+			XcLogger.warn(SysexManager.class,
+					"There is no external receiver available; using offline MIDI mode");
 		}
 	}
 
