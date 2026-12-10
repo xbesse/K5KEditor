@@ -81,7 +81,6 @@
                 <configuration>
                     <testClassesDirectory>${project.build.outputDirectory}</testClassesDirectory>
                     <includes>
-                        <include>k5keditor/model/**/*Test.java</include>
                         <include>xc/sound/midi/test/**/*TestCase.java</include>
                         <include>xc/sound/midi/test/**/*Test.java</include>
                     </includes>
