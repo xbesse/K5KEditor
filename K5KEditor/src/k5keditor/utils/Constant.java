@@ -22,7 +22,6 @@ import java.io.IOException;
 import java.util.Properties;
 import java.util.ResourceBundle;
 
-import xc.sound.midi.sysexmanager.SysexManager;
 import xc.utils.XcLogger;
 
 public final class Constant {
@@ -36,6 +35,7 @@ public final class Constant {
 	private static String LAST_DIRECTORY = null;
 	private static final String PROP_FILE = USERDIR + "/k5keditor.properties";
 	private static final Properties PROPERTIES = new Properties();
+	private static boolean PROPERTIES_LOADED = false;
 
 	public static int MIDI_CHANNEL;
 
@@ -47,28 +47,36 @@ public final class Constant {
 	}
 
 	public static String getProp(final String key) {
-
-		String value = null;
-
-		try {
-			PROPERTIES.load(new FileInputStream(PROP_FILE));
-			value = PROPERTIES.getProperty(key);
-		} catch (final FileNotFoundException e) {
-			XcLogger.fatal(SysexManager.class, e, getI18n("FileOpenException"));
-		} catch (final IOException e) {
-			XcLogger.fatal(SysexManager.class, e, getI18n("FileOpenException"));
+		synchronized (PROPERTIES) {
+			loadProperties();
+			return PROPERTIES.getProperty(key);
 		}
-		return value;
+	}
+
+	private static void loadProperties() {
+		if (!PROPERTIES_LOADED) {
+			try (final FileInputStream inputStream = new FileInputStream(PROP_FILE)) {
+				PROPERTIES.load(inputStream);
+			} catch (final FileNotFoundException e) {
+				XcLogger.fatal(Constant.class, e, getI18n("FileOpenException"));
+			} catch (final IOException e) {
+				XcLogger.fatal(Constant.class, e, getI18n("FileOpenException"));
+			}
+			PROPERTIES_LOADED = true;
+		}
 	}
 
 	public static void setProp(final String key, final String value) {
-		PROPERTIES.setProperty(key, value);
-		try {
-			PROPERTIES.store(new FileOutputStream(PROP_FILE), null);
-		} catch (final FileNotFoundException e) {
-			XcLogger.fatal(SysexManager.class, e, getI18n("FileOpenException"));
-		} catch (final IOException e) {
-			XcLogger.fatal(SysexManager.class, e, getI18n("FileOpenException"));
+		synchronized (PROPERTIES) {
+			loadProperties();
+			PROPERTIES.setProperty(key, value);
+			try (final FileOutputStream outputStream = new FileOutputStream(PROP_FILE)) {
+				PROPERTIES.store(outputStream, null);
+			} catch (final FileNotFoundException e) {
+				XcLogger.fatal(Constant.class, e, getI18n("FileOpenException"));
+			} catch (final IOException e) {
+				XcLogger.fatal(Constant.class, e, getI18n("FileOpenException"));
+			}
 		}
 	}
 
