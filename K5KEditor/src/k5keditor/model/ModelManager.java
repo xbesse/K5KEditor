@@ -123,17 +123,23 @@ public final class ModelManager {
 	}
 
 	/**
-	 * Constructs a new Combi model
+	 * Constructs a new Combi model.
+	 *
+	 * @throws UnsupportedOperationException
+	 *             because Combi mode is not implemented
 	 */
 	private void constructCombiModel() {
-		// TODO finish this method
+		throw new UnsupportedOperationException("Combi mode is not implemented");
 	}
 
 	/**
-	 * Initializes Combi data
+	 * Initializes Combi data.
+	 *
+	 * @throws UnsupportedOperationException
+	 *             because Combi mode is not implemented
 	 */
 	private void initializeCombiData() {
-		// TODO finish this method
+		throw new UnsupportedOperationException("Combi mode is not implemented");
 	}
 
 	/**
@@ -250,14 +256,19 @@ public final class ModelManager {
 
 	/**
 	 * Paste the current copy in the buffer to the given object. Returns a
-	 * NullPointerException if the given object id null. Returns a
+	 * NullPointerException if the given object is null and a copy is present. Returns a
 	 * K5KObjectException if the source and the destination does not have the
-	 * same type
+	 * same type. Does nothing if no object has been copied.
 	 * 
 	 * @param model
 	 *            - the destination object
 	 */
 	public void pasteTo(final AbstractK5KObject model) throws K5KObjectException {
+		if (tempCopy == null) {
+			XcLogger.debug(ModelManager.class, "Paste ignored because no object has been copied");
+			return;
+		}
+
 		final K5KType tempCopyType = tempCopy.getType().getType();
 		final K5KType objectType = model.getType().getType();
 
