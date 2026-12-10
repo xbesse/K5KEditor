@@ -18,6 +18,25 @@ The main software is located in the [K5KEditor](K5KEditor) directory. The other 
 
 The K5KEditor software depends on the libraries in XCLogger, XCMath, XCSound and XCWidget to work.
 
+## Requirements
+
+- Java 11 or later
+- Maven
+
+## Building and running
+
+Run the following commands from the repository root:
+
+```
+mvn clean compile
+mvn clean package
+mvn exec:java
+```
+
+- `mvn clean compile` compiles the whole project.
+- `mvn clean package` builds the JAR.
+- `mvn exec:java` runs the editor.
+
 ## License
 
 This project is licensed under the GNU General Public License v2. See [LICENSE](LICENSE) for details.

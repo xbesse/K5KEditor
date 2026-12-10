@@ -17,8 +17,8 @@ package xc.sound.midi.demo;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
-//import javax.sound.midi.MidiDevice;
-//import javax.sound.midi.SysexMessage;
+import javax.sound.midi.MidiDevice;
+import javax.sound.midi.SysexMessage;
 import javax.swing.ComboBoxModel;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
