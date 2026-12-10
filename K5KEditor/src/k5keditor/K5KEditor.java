@@ -22,6 +22,7 @@ import k5keditor.model.ModelManager;
 import k5keditor.utils.Constant;
 import k5keditor.view.MainWindow;
 import xc.sound.midi.sysexmanager.SysexManager;
+import xc.utils.XcLogger;
 
 public final class K5KEditor {
 	private K5KEditor() {
@@ -32,16 +33,18 @@ public final class K5KEditor {
 		}
 
 		// Initialize Midi Channel
-		Constant.getMidiChanel();
+		Constant.MIDI_CHANNEL = parseIntOrDefault(Constant.getProp("midiChannel"), 0);
 
 		// Initialize Receiver
 		initializeMidiReceiver();
 
 		// Initialize Midi Packet Size
-		SysexManager.getInstance().setMidiPacketSize(Integer.parseInt(Constant.getProp("midiPacketSize")));
+		SysexManager.getInstance().setMidiPacketSize(
+				parseIntOrDefault(Constant.getProp("midiPacketSize"), SysexManager.DEFAULT_PACKET_SIZE));
 
 		// Initialize Midi Packet Delay
-		SysexManager.getInstance().setMidiPacketDelay(Integer.parseInt(Constant.getProp("midiPacketDelay")));
+		SysexManager.getInstance().setMidiPacketDelay(
+				parseIntOrDefault(Constant.getProp("midiPacketDelay"), (int) SysexManager.DEFAULT_PACKET_DELAY));
 
 		// Initialize tone Model
 		ModelManager.getInstance().newToneModel();
@@ -50,6 +53,12 @@ public final class K5KEditor {
 	private void initializeMidiReceiver() {
 		final String midiReceiver = Constant.getProp("midiReceiver");
 		final MidiDevice.Info[] infos = SysexManager.getInstance().getExternalMidiDeviceInfo();
+
+		if (infos == null || infos.length == 0) {
+			XcLogger.warn(K5KEditor.class,
+					"There is no external MIDI receiver available; keeping the fallback receiver");
+			return;
+		}
 
 		if (midiReceiver == null) {
 			SysexManager.getInstance().setReceiver(infos[0]);
@@ -60,6 +69,16 @@ public final class K5KEditor {
 					break;
 				}
 			}
+		}
+	}
+
+	private static int parseIntOrDefault(final String value, final int defaultValue) {
+		try {
+			return Integer.parseInt(value);
+		} catch (final NumberFormatException e) {
+			XcLogger.warn(K5KEditor.class, "Invalid integer property value '" + value + "'; using default "
+					+ defaultValue);
+			return defaultValue;
 		}
 	}
 
