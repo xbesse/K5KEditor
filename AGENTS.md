@@ -30,10 +30,13 @@ Use the root `pom.xml` with Maven:
 - **Compile**: `mvn clean compile`
 - **Package JAR**: `mvn clean package`
 - **Run application**: `mvn exec:java`
+- **Run tests**: `mvn test`
+- **Run a single test class**: `mvn test -Dtest=VirtualMidiDeviceProviderTestCase`
 
 Build rules:
 
 - Run `mvn clean compile` after every code change.
+- Run `mvn test` to execute the existing JUnit test classes (they run without physical MIDI hardware).
 - Do not move source files into `src/main/java` unless explicitly requested.
 - If compilation fails with `unmappable character`, set `<project.build.sourceEncoding>ISO-8859-1</project.build.sourceEncoding>` in `pom.xml`.
 

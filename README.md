@@ -30,12 +30,16 @@ Run the following commands from the repository root:
 ```
 mvn clean compile
 mvn clean package
+mvn test
 mvn exec:java
 ```
 
 - `mvn clean compile` compiles the whole project.
 - `mvn clean package` builds the JAR.
+- `mvn test` runs the existing JUnit test classes (no physical MIDI hardware required).
 - `mvn exec:java` runs the editor.
+
+Running the tests requires JUnit 4.13.2 and the maven-surefire-plugin, both already configured in the root `pom.xml`.
 
 ## License
 
